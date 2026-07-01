@@ -1,32 +1,29 @@
+import ssl
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase
 from app.core.config import settings
 
-# Async Engine supporting PostgreSQL and SQLite
+# Build the database URL
 database_url = settings.DATABASE_URL
-if database_url.startswith("postgres://"):
-    database_url = database_url.replace("postgres://", "postgresql+asyncpg://", 1)
-elif database_url.startswith("postgresql://"):
-    database_url = database_url.replace("postgresql://", "postgresql+asyncpg://", 1)
-elif database_url.startswith("sqlite://") and not database_url.startswith("sqlite+aiosqlite://"):
-    database_url = database_url.replace("sqlite://", "sqlite+aiosqlite://", 1)
 
-is_sqlite = "sqlite" in database_url
+# Ensure the URL uses the async MySQL driver
+if database_url.startswith("mysql://"):
+    database_url = database_url.replace("mysql://", "mysql+aiomysql://", 1)
+elif database_url.startswith("mysql+pymysql://"):
+    database_url = database_url.replace("mysql+pymysql://", "mysql+aiomysql://", 1)
 
-if is_sqlite:
-    engine = create_async_engine(
-        database_url,
-        echo=False,
-        connect_args={"check_same_thread": False}
-    )
-else:
-    engine = create_async_engine(
-        database_url,
-        echo=False,
-        pool_pre_ping=True,
-        pool_size=10,
-        max_overflow=20,
-    )
+# TiDB Cloud requires SSL
+ssl_ctx = ssl.create_default_context()
+
+engine = create_async_engine(
+    database_url,
+    echo=False,
+    pool_pre_ping=False,
+    pool_recycle=300,
+    pool_size=10,
+    max_overflow=20,
+    connect_args={"ssl": ssl_ctx},
+)
 
 AsyncSessionLocal = async_sessionmaker(
     bind=engine,

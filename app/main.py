@@ -16,6 +16,7 @@ app = FastAPI(
 )
 
 # CORS Configuration
+# Connect Frontend to backend system .Netlify app and render for api hosting
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
