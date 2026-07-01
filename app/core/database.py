@@ -4,7 +4,7 @@ from sqlalchemy.orm import DeclarativeBase
 from app.core.config import settings
 
 # Build the database URL
-database_url = settings.DATABASE_URL
+database_url = settings.TIDB_DATABASE_URL
 
 # Ensure the URL uses the async MySQL driver
 if database_url.startswith("mysql://"):

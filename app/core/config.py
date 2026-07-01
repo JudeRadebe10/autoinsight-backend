@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     PORT: int = 8765
     
     # Database
-    DATABASE_URL: str = "postgresql+asyncpg://postgres:password@localhost:5432/autoinsight_db"
+    TIDB_DATABASE_URL: str = "mysql+aiomysql://4SqCDqw7qYdUeRP.root:btIDG37wNgJOawki@gateway01.eu-central-1.prod.aws.tidbcloud.com:4000/autoinsight_db"
     
     # JWT Secrets
     JWT_SECRET_KEY: str = "your-super-secret-jwt-key-change-this-in-production-long-random"
